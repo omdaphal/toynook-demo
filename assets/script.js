@@ -109,8 +109,26 @@ document.getElementById('cartOpen').addEventListener('click',openCart);document.
 document.getElementById('cartEnquire').addEventListener('click',()=>{if(!cart.length){toast('Add products to your enquiry cart first.');return}document.querySelector('[name="message"]').value='Order type: '+(orderMode==='single'?'Single purchase':'Bulk purchase')+'\nPlease share a quote for:\n'+cart.map(x=>`${x.name} — Qty ${x.qty} — ₹${x.price} per unit`).join('\n');closeCart();document.getElementById('enquiry').scrollIntoView({behavior:'smooth'});toast('Your product list is ready in the enquiry form')});
 document.getElementById('enquiryForm').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.target),subject=encodeURIComponent('ToyNook wholesale enquiry'),body=encodeURIComponent(`Name: ${d.get('name')}\nBusiness: ${d.get('business')}\nEmail: ${d.get('email')}\nPhone: ${d.get('phone')}\nInterest: ${d.get('interest')}\nRequirement: ${d.get('message')}`);window.location.href=`mailto:your-email@example.com?subject=${subject}&body=${body}`});
 const menuButton=document.querySelector('.menu-toggle'),nav=document.querySelector('.nav');
-menuButton.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuButton.classList.toggle('active',open);menuButton.setAttribute('aria-expanded',String(open));menuButton.setAttribute('aria-label',open?'Close navigation':'Open navigation')});
-document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menuButton.classList.remove('active');menuButton.setAttribute('aria-expanded','false')}));
+function closeMenu(){
+ nav.classList.remove('open');
+ menuButton.classList.remove('active');
+ menuButton.setAttribute('aria-expanded','false');
+ menuButton.setAttribute('aria-label','Open navigation');
+}
+menuButton.addEventListener('click',e=>{
+ e.stopPropagation();
+ const open=nav.classList.toggle('open');
+ menuButton.classList.toggle('active',open);
+ menuButton.setAttribute('aria-expanded',String(open));
+ menuButton.setAttribute('aria-label',open?'Close navigation':'Open navigation');
+});
+// Close the mobile menu whenever the user taps/clicks outside the menu and toggle.
+document.addEventListener('click',e=>{
+ if(nav.classList.contains('open')&&!nav.contains(e.target)&&!menuButton.contains(e.target))closeMenu();
+});
+// Also allow keyboard users to dismiss the menu with Escape.
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open'))closeMenu()});
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
 function observeReveals(){const els=document.querySelectorAll('.reveal:not(.is-visible)');if(!('IntersectionObserver'in window)){els.forEach(x=>x.classList.add('is-visible'));return}const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');io.unobserve(entry.target)}}),{threshold:.12});els.forEach(el=>io.observe(el))}
 document.querySelectorAll('.section,.trend-feature,.benefits,.enquiry').forEach(el=>el.classList.add('reveal'));
 renderAgeShowcase();renderProducts();observeReveals();
