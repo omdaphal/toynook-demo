@@ -122,10 +122,18 @@ menuButton.addEventListener('click',e=>{
  menuButton.setAttribute('aria-expanded',String(open));
  menuButton.setAttribute('aria-label',open?'Close navigation':'Open navigation');
 });
-// Close the mobile menu whenever the user taps/clicks outside the menu and toggle.
-document.addEventListener('click',e=>{
- if(nav.classList.contains('open')&&!nav.contains(e.target)&&!menuButton.contains(e.target))closeMenu();
-});
+// Close the mobile menu immediately when the user interacts anywhere
+// outside the navigation panel or the hamburger button. Capture phase makes
+// this reliable even when another component stops event bubbling.
+function handleMenuOutsideInteraction(e){
+ if(!nav.classList.contains('open')) return;
+ if(nav.contains(e.target) || menuButton.contains(e.target)) return;
+ closeMenu();
+}
+document.addEventListener('pointerdown',handleMenuOutsideInteraction,true);
+document.addEventListener('touchstart',handleMenuOutsideInteraction,{capture:true,passive:true});
+// Fallback for browsers/devices that do not dispatch Pointer Events.
+document.addEventListener('click',handleMenuOutsideInteraction,true);
 // Also allow keyboard users to dismiss the menu with Escape.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open'))closeMenu()});
 nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
